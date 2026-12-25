@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -26,8 +26,16 @@ canvas{display:block;width:min(100vw,133.33333dvh);height:min(180vw,100dvh);outl
 #guideList b{color:#fff;font-size:14px}
 #guideList canvas{background:none;width:24px;height:24px;align-self:center;touch-action:pan-y}
 #menuActions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-#pauseMenu button{background:#203760;border:1px solid #668cd0;color:white;border-radius:10px;cursor:pointer;padding:9px 14px;font:bold 14px "Segoe UI",Arial,sans-serif}
-#pauseMenu button:hover{filter:brightness(1.2)}
+button{background:#203760;border:1px solid #668cd0;color:white;border-radius:10px;cursor:pointer;padding:9px 14px;font:bold 14px "Segoe UI",Arial,sans-serif}
+button:hover{filter:brightness(1.2)}
+button:focus-visible,input:focus-visible{outline:2px solid #ffda6f;outline-offset:2px}
+#startTools{position:fixed;left:50%;transform:translate(-50%,-50%);white-space:nowrap;display:flex;gap:8px;align-items:center}
+#startTools[hidden]{display:none}
+#startTools button{background:#101f44e6;border-color:#516da5;min-height:34px;padding:6px 13px;font-size:clamp(12px,1.8vh,16px)}
+button[data-lang]{color:#79eeff}
+button[data-board]{color:#ffdc76}
+button[data-board]::before{content:'★';margin-right:7px}
+@media(max-height:500px){#startTools button{min-height:0;padding:3px 8px;font-size:11px}}
 #pauseMenu #resume{color:#081733;background:linear-gradient(#acffff,#22c6f5)}
 #pauseMenu #mixMode{font-size:13px;color:#62eeff}
 @media(max-width:640px){
@@ -38,24 +46,75 @@ canvas{display:block;width:min(100vw,133.33333dvh);height:min(180vw,100dvh);outl
  #pauseMenu #mixMode{order:3;flex:1 0 100%}
 }
 @media(max-height:520px){#pauseMenu{display:block}#guideList{max-height:160px}#pauseMenu p{display:none}}
+#board{color:#f3fcff;width:min(510px,94vw);max-height:92dvh;overflow:auto;touch-action:pan-y;
+ font:500 15px/1.35 "Segoe UI",Arial,sans-serif;background:linear-gradient(155deg,#1c3161,#0b1230 55%,#111f44);
+ padding:clamp(14px,3vw,26px);border:1px solid #6b95e6;border-radius:22px;box-shadow:0 12px 54px #000b}
+#board::backdrop{background:#01041bc9}
+#board h2{margin:0;text-align:center;letter-spacing:1.5px;font-size:clamp(20px,5vw,27px);color:#ffd45c}
+#board p{margin:8px 0;text-align:center;color:#c5d9fa;font-size:13px}
+#board #runInfo{font-size:19px;color:#7bf4ff;font-weight:800}
+#board form{padding:10px 0 0}
+#board label{display:block;color:#c5d9fa;font-size:13px;font-weight:bold;margin:0 0 6px}
+#board form div,#board footer{display:flex;gap:8px}
+#board input{background:#060d28;color:white;border:1px solid #6589ed99;font-size:16px;min-width:0;flex:1;padding:9px 12px;border-radius:9px}
+#board button.primary{background:linear-gradient(#acffff,#22c6f5);color:#081733}
+#board button:disabled{opacity:.6;cursor:wait}
+#board #notice{color:#ffdc76}
+#board table{width:100%;border-spacing:0;font-variant-numeric:tabular-nums;font-weight:700}
+#board th{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#9eb6e2}
+#board td,#board th{text-align:right;padding:6px 5px}
+#board tr>:nth-child(2){text-align:left;overflow-wrap:anywhere;max-width:39vw}
+#board tr>:first-child{width:10%;text-align:center}
+#board tbody tr:nth-child(odd){background:#739fff12}
+#board tbody tr:nth-child(1){color:#ffdb70}
+#board tbody tr:nth-child(2){color:#c3d6ff}
+#board tbody tr:nth-child(3){color:#ffae82}
+#board tbody tr.mine{background:#0b4562;color:#86faff}
+#board footer{justify-content:center;margin-top:16px}
+@media(max-width:440px){#board button{font-size:13px;padding:8px}#board table{font-size:13px}}
 </style></head>
 <body>
-<canvas tabindex="0" aria-label="Breakout. Klik of druk op spatie om te lanceren. Muis, aanraking of pijltjes om te bewegen. P voor pauze en uitleg."></canvas>
-<section id="pauseMenu" aria-label="Pauze" hidden>
- <h2>PAUZE</h2>
- <p>Beweeg met muis, vinger of ← →. Kanonnen vuren automatisch.</p>
+<canvas tabindex="0"></canvas>
+<nav id="startTools" hidden><button data-board></button><button data-lang></button></nav>
+<section id="pauseMenu" aria-labelledby="pauseTitle" hidden>
+ <h2 id="pauseTitle"></h2>
+ <p id="moveHelp"></p>
  <div id="mix">
-  <label>Muziek <output id="musicValue" for="musicLevel"></output><input type="range" min="0" max="125" id="musicLevel"></label>
-  <label>Geluidseffecten <output id="fxValue" for="fxLevel"></output><input type="range" min="0" max="125" id="fxLevel"></label>
+  <label><span id="musicLabel"></span><output id="musicValue" for="musicLevel"></output><input type="range" min="0" max="125" id="musicLevel"></label>
+  <label><span id="fxLabel"></span><output id="fxValue" for="fxLevel"></output><input type="range" min="0" max="125" id="fxLevel"></label>
  </div>
  <div id="guideList"></div>
  <div id="menuActions">
   <button id="guideToggle"></button>
+  <button data-board></button>
+  <button data-lang></button>
   <button id="mixMode"></button>
-  <button id="resume">Verder [P]</button>
+  <button id="resume"></button>
  </div>
  <p id="shortcuts"></p>
 </section>
+<dialog id="board" aria-labelledby="boardTitle">
+ <h2 id="boardTitle"></h2>
+ <p id="runInfo"></p>
+ <form id="submitRun">
+  <label for="alias" id="aliasLabel"></label>
+  <div>
+   <input id="alias" maxlength="16" required autocomplete="off" spellcheck="false">
+   <button id="submitScore" class="primary"></button>
+  </div>
+  <p id="privacy"></p>
+ </form>
+ <p id="notice" role="status"></p>
+ <table id="ranking">
+  <thead><tr><th>#</th><th id="who"></th><th>Level</th><th>Score</th></tr></thead>
+  <tbody></tbody>
+ </table>
+ <p id="localScores"></p>
+ <footer>
+  <button id="reloadBoard"></button>
+  <button id="boardClose" class="primary" autofocus></button>
+ </footer>
+</dialog>
 <script>
 'use strict';
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'), atlas=new Image();
@@ -68,31 +127,36 @@ const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.len
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(rand(0,i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const sky='#62eeff',gold='#ffd45c',pink='#ff5a96',pale='#b2c9ed',white='#f3fcff';
 const hues=['#ff4357','#ff9035',gold,'#36f8a7','#44cdff','#ae73ff','#ff51bd','#d3e2ff'];
-const powers={
- arc:['Kettingbliksem','#b899ff','Directe inslag. Daarna 10 s bliksem bij balcontact.'],
- gun:['Dubbel kanon',sky,'Vuurt automatisch twee schoten af.'],
- auto:['Snelvuur','#ff9c49','Vuurt automatisch in een hoger tempo.'],
- multi:['Multibal','#65ffac','Verdubbelt je ballen tot vier.'],
- bonus:['Ster',gold,'50 punten per actieve bal.'],
- wide:['Breed platform',sky,'Vergroot je platform tijdelijk.'],
- magnet:['Magneet','#e698ff','Vangt de bal. Beweeg en lanceer opnieuw.'],
- fire:['Vuurbal','#ff754a','Doorboort stenen en pantser.'],
- slow:['Tijdvertraging','#61fff4','Vertraagt ballen, stenen en upgrades.'],
- shield:['Vangnet','#70a9ff','Redt één bal onder het platform.'],
- pull:['Aantrekking',gold,'Trekt upgrades naar je toe.'],
- life:['Extra leven',pink,'Eén leven erbij, tot vijf.'],
- clone:['Splinterschot','#8effd8','Je schoten splitsen zich in drieën.'],
- bomb:['Kleefbom','#ff934b','Schoten ontploffen na een korte vertraging.'],
- turbo:['Overdrive','#ff67df','Snelvuur, sneller platform, dubbele punten.'],
- shard:['Kristal',sky,'Speelt nieuwe balsporen vrij.']
+const tr=(en,nl)=>language==='nl'?nl:en;
+let language='en',powers,trails,tasks,perks;
+function translateItems(){
+ powers={
+ arc:[tr('Chain lightning','Kettingbliksem'),'#b899ff',tr('Strikes now, then chains on ball hits for 10 s.','Directe inslag. Daarna 10 s bliksem bij balcontact.')],
+ gun:[tr('Twin cannon','Dubbel kanon'),sky,tr('Fires two shots automatically.','Vuurt automatisch twee schoten af.')],
+ auto:[tr('Rapid fire','Snelvuur'),'#ff9c49',tr('Fires automatically at a higher rate.','Vuurt automatisch in een hoger tempo.')],
+ multi:[tr('Multiball','Multibal'),'#65ffac',tr('Doubles your balls, up to four.','Verdubbelt je ballen tot vier.')],
+ bonus:[tr('Star','Ster'),gold,tr('50 points per active ball.','50 punten per actieve bal.')],
+ wide:[tr('Wide paddle','Breed platform'),sky,tr('Temporarily widens the paddle.','Vergroot je platform tijdelijk.')],
+ magnet:[tr('Magnet','Magneet'),'#e698ff',tr('Holds the ball. Move and launch again.','Vangt de bal. Beweeg en lanceer opnieuw.')],
+ fire:[tr('Fireball','Vuurbal'),'#ff754a',tr('Pierces bricks and armor.','Doorboort stenen en pantser.')],
+ slow:[tr('Slow motion','Tijdvertraging'),'#61fff4',tr('Slows balls, bricks and capsules.','Vertraagt ballen, stenen en upgrades.')],
+ shield:[tr('Safety net','Vangnet'),'#70a9ff',tr('Saves one ball below the paddle.','Redt één bal onder het platform.')],
+ pull:[tr('Attraction','Aantrekking'),gold,tr('Pulls capsules toward the paddle.','Trekt upgrades naar je toe.')],
+ life:[tr('Extra life','Extra leven'),pink,tr('Adds a life, up to five.','Eén leven erbij, tot vijf.')],
+ clone:[tr('Split shot','Splinterschot'),'#8effd8',tr('Each shot splits into three.','Je schoten splitsen zich in drieën.')],
+ bomb:[tr('Sticky bomb','Kleefbom'),'#ff934b',tr('Shots explode after a short delay.','Schoten ontploffen na een korte vertraging.')],
+ turbo:['Overdrive','#ff67df',tr('Rapid fire, faster paddle, double brick points.','Snelvuur, sneller platform, dubbele punten.')],
+ shard:[tr('Crystal','Kristal'),sky,tr('Unlocks new ball trails.','Speelt nieuwe balsporen vrij.')]
 };
-const trails=['IJs','Goud','Plasma','Spectrum'],requirements=[0,10,30,60];
-const tasks=['Vang 3 upgrades','Maak een combo van 12','Haal het level binnen 75 sec','Verlies geen leven'];
+ trails=[tr('Ice','IJs'),tr('Gold','Goud'),'Plasma','Spectrum'];
+ tasks=[tr('Catch 3 upgrades','Vang 3 upgrades'),tr('Get a 12-hit combo','Maak een combo van 12'),tr('Clear in 75 seconds','Haal het level binnen 75 sec'),tr('Keep all your lives','Verlies geen leven')];
+}
+const requirements=[0,10,30,60];
 function challengeState(){
  const left=Math.max(0,Math.ceil(75-clock));
  const done=[caught>=3,bestCombo>=12,clock<=75,!lifeLost][challenge];
  const progress=[Math.min(3,caught)+'/3',Math.min(12,bestCombo)+'/12',left+' s',''][challenge];
- const status=challenge<2?(done?'gehaald':progress):(!done?'gemist':progress);
+ const status=challenge<2?(done?tr('done','gehaald'):progress):(!done?tr('missed','gemist'):progress);
  return {done,status}
 }
 const key='breakout.starfall.v1';
@@ -136,7 +200,7 @@ let cool=0,elapsed=0,previousButtons=[],selected=0,guide=0,uid=0;
 let saucer,nextFlyby,bolts,rain,misses,hitSinceReturn;
 const weapon=()=>buffs.turbo?'auto':gun;
 const mult=()=>1+Math.min(5,Math.floor(combo/5));
-const fmt=n=>n.toLocaleString('nl-NL'),two=n=>String(n).padStart(2,'0');
+const fmt=n=>n.toLocaleString(tr('en-US','nl-NL')),two=n=>String(n).padStart(2,'0');
 function newBall(x,y,vx=0,vy=0){
  return {x,y,vx,vy,stuck:!vy,offset:0,history:[],color:uid++%4,contacts:new Set()}
 }
@@ -245,7 +309,7 @@ function ring(x,y,c,r=41){rings.push({x,y,c,r,age:0,duration:r>80?.47:.24})}
 function message(x,y,s,c=white){labels.push({x:clamp(x,115,885),y,s,c,age:0})}
 function award(n){
  profile.shards+=n;save()
- for(let i=1;i<4;i++)if(profile.shards>=requirements[i]&&profile.shards-n<requirements[i])message(500,500,trails[i]+' vrijgespeeld!',gold)
+ for(let i=1;i<4;i++)if(profile.shards>=requirements[i]&&profile.shards-n<requirements[i])message(500,500,trails[i]+tr(' unlocked!',' vrijgespeeld!'),gold)
 }
 function drop(b,k){drops.push({x:b.x,y:b.y,age:0,k,v:rand(145,188),angle:rand(0,TAU)})}
 // Optional targets never block level completion or deflect a ball.
@@ -433,7 +497,7 @@ function advance(b,dt){
     if(critical){
      q.hp=Math.max(1,q.hp-2);
      burst(q.x,q.y,gold,20);ring(q.x,q.y,gold,68);
-     message(q.x,q.y+87,'Kern geraakt!',gold)
+     message(q.x,q.y+87,tr('Core hit!','Kern geraakt!'),gold)
     }
     hit(q,!!buffs.fire);
     if(buffs.arc)lightning(q)
@@ -465,11 +529,11 @@ function helpLastBricks(b){
  const target=candidates.sort((a,b)=>offset(a)-offset(b))[0];
  if(offset(target)>.55&&misses<5)return;
  aim(b,angle(target),dist(b.vx,b.vy));misses=0;
- ring(target.x,target.y,sky,39);message(b.x,PY-44,'Precisieslag',sky)
+ ring(target.x,target.y,sky,39);message(b.x,PY-44,tr('Precision shot','Precisieslag'),sky)
 }
-const perks={
- paddle:['Breed platform','Blijvend 12 pixels breder','wide'],score:['Scoreboost','+15% tot einde spel','bonus'],drops:['Bevoorrading','Meer upgrades per level','chest'],life:['Reserveleven','Eén leven erbij','life'],shield:['Dubbel net','Twee reddingen','shield'],shards:['Kristalvoorraad','Vier kristallen erbij','shard']
-};
+function translatePerks(){perks={
+ paddle:[tr('Wide paddle','Breed platform'),tr('12 px wider for this run','Blijvend 12 pixels breder'),'wide'],score:[tr('Score boost','Scoreboost'),tr('+15% for this run','+15% tot einde spel'),'bonus'],drops:[tr('Resupply','Bevoorrading'),tr('More drops per level','Meer upgrades per level'),'chest'],life:[tr('Spare life','Reserveleven'),tr('One extra life','Eén leven erbij'),'life'],shield:[tr('Double net','Dubbel net'),tr('Two saves','Twee reddingen'),'shield'],shards:[tr('Crystal stash','Kristalvoorraad'),tr('Four extra crystals','Vier kristallen erbij'),'shard']
+}}
 // The bonus uses its own clock. Normal powers and challenges are frozen.
 const rainCount=14,rainGoal=10,rainTime=9;
 function startRain(){
@@ -491,7 +555,7 @@ function updateRain(dt){
    s.caught=true;rain.count++;rain.points+=100;score+=100;
    burst(s.x,PY,gold,15);ring(s.x,PY,gold,38);sound('hit',rain.count);
    if(rain.count===rainGoal){
-    award(3);message(500,488,'+3 kristallen',gold);sound('get')
+    award(3);message(500,488,tr('+3 crystals','+3 kristallen'),gold);sound('get')
    }
   }
  }
@@ -554,7 +618,7 @@ function tick(dt){
   sound('fail');
   if(--lives<=0){
    mode='over';profile.scores=[...profile.scores,score].sort((a,b)=>b-a).slice(0,5);
-   profile.best=Math.max(score,profile.best);save();syncAudio()
+   profile.best=Math.max(score,profile.best);save();syncAudio();openScores()
   }else serve()
  }
 }
@@ -671,8 +735,8 @@ function drawRain(){
   const x=L+(i*137)%964,y=TOP+((i*113+rain.time*(100+i*4))%(H-TOP));
   stroke(x,y,x-5,y+29,'#ffd57d35',1.5)
  }
- text('STERRENREGEN',500,141,32,gold,'center',900,4);
- text('Vang 10 sterren voor 3 kristallen',500,181,18,white);
+ text(tr('STAR SHOWER','STERRENREGEN'),500,141,32,gold,'center',900,4);
+ text(tr('Catch 10 stars for 3 crystals','Vang 10 sterren voor 3 kristallen'),500,181,18,white);
  box(343,211,314,6,3,'#334061');box(343,211,314*f,6,3,gold);
  C.beginPath();C.rect(L,225,R-L,H-225);C.clip();
  for(const s of rain.stars){
@@ -696,7 +760,7 @@ function drawBrick(b){
   }
   box(-125,49,250,6,3,'#222546');
   box(-125,49,250*hp/b.max,6,3,pink);
-  text('KERN  '+hp,0,-53,13,white,'center',800,2)
+  text(tr('CORE  ','KERN  ')+hp,0,-53,13,white,'center',800,2)
  }else{
   box(-w/2,4-h/2,w,h,5,'#01031b9e');
   C.drawImage(atlas,col%4*256,Math.floor(col/4)*128,256,128,-w/2,-h/2,w,h);
@@ -801,16 +865,16 @@ function hud(){
   stroke(35,104,965,104,'#49659a99');
   text('COMBO  '+combo+' ×'+mult(),35,133,25,gold,'left');
   icon('shard',444,133,1.32,sky);text(profile.shards,473,133,26,white,'left');
-  text(rain?'STERREN  '+rain.count+'/'+rainCount:'BALLEN  '+balls.length,958,133,25,white,'right')
+  text(rain?tr('STARS  ','STERREN  ')+rain.count+'/'+rainCount:tr('BALLS  ','BALLEN  ')+balls.length,958,133,25,white,'right')
  }else{
  const stat=(x,label,s,c)=>{text(label,x,30,11,pale,'left',700,1.65);text(s,x,53,22,c,'left',800)};
  stat(34,'SCORE',String(score).padStart(6,'0'),white);
  stat(190,'LEVEL',two(level),sky);
- stat(285,'LEVENS','',white);for(let i=0;i<Math.max(3,lives);i++)icon('life',295+i*22,53,.99,i<lives?pink:'#354163');
+ stat(285,tr('LIVES','LEVENS'),'',white);for(let i=0;i<Math.max(3,lives);i++)icon('life',295+i*22,53,.99,i<lives?pink:'#354163');
  stat(426,'COMBO',combo+'  ×'+mult(),gold);
- stat(552,'KRISTAL','',sky);icon('shard',563,53,.99,sky);text(profile.shards,583,53,20,white,'left');
- if(rain)stat(664,'STERREN',rain.count+'/'+rainCount,gold);
- else stat(664,'BALLEN',balls.length,white);
+ stat(552,tr('CRYSTALS','KRISTAL'),'',sky);icon('shard',563,53,.99,sky);text(profile.shards,583,53,20,white,'left');
+ if(rain)stat(664,tr('STARS','STERREN'),rain.count+'/'+rainCount,gold);
+ else stat(664,tr('BALLS','BALLEN'),balls.length,white);
  }
  for(let [i,k] of controls.entries()){
   const x=controlX(i),y=compact?56:44,r=compact?34:21;
@@ -825,10 +889,10 @@ function statusBar(){
  if(compact){
   if(rain){
    icon('bonus',48,758,1.4,gold);
-   text('Sterrenregen   +'+fmt(rain.points)+(rain.count>=rainGoal?'    •    +3 kristallen':''),80,758,25,gold,'left');
+   text(tr('Star shower   +','Sterrenregen   +')+fmt(rain.points)+(rain.count>=rainGoal?tr('    •    +3 crystals','    •    +3 kristallen'):''),80,758,25,gold,'left');
    text(Math.ceil(rainTime-rain.time)+' s',963,758,25,white,'right')
   }else{
-   const {done,status}=challengeState(),color=done&&challenge<2?hues[3]:status==='gemist'?pink:sky;
+   const {done,status}=challengeState(),color=done&&challenge<2?hues[3]:status===tr('missed','gemist')?pink:sky;
    icon('target',48,750,1.35,color);
    text(tasks[challenge]+(status?'   ·   '+status:''),80,750,24,color,'left',700,0,594);
    icon('trophy',750,750,1.3,gold);text(fmt(Math.max(score,profile.best)),958,750,24,white,'right',700,1,175);
@@ -843,10 +907,10 @@ function statusBar(){
  }
  if(rain){
   icon('bonus',35,730,.8,gold);
-  text('Sterrenregen   +'+fmt(rain.points)+(rain.count>=rainGoal?'    •    +3 kristallen':''),54,730,15,gold,'left');
+  text(tr('Star shower   +','Sterrenregen   +')+fmt(rain.points)+(rain.count>=rainGoal?tr('    •    +3 crystals','    •    +3 kristallen'):''),54,730,15,gold,'left');
   text(Math.ceil(rainTime-rain.time)+' s',963,730,15,white,'right');return
  }
- const {done,status}=challengeState(),color=done&&challenge<2?hues[3]:status==='gemist'?pink:sky;
+ const {done,status}=challengeState(),color=done&&challenge<2?hues[3]:status===tr('missed','gemist')?pink:sky;
  icon('target',35,730,.76,color);
  text(tasks[challenge]+(status?'   ·   '+status:''),54,730,14,color,'left',700,0,265);
  let list=Object.keys(buffs);
@@ -856,7 +920,7 @@ function statusBar(){
   let x=960-(list.length-1-i)*Math.min(55,610/Math.max(1,list.length-1));
   icon(k,x-20,730,.76,powers[k][1]);text(k==='shield'?nets:buffs[k]?Math.ceil(buffs[k])+'s':'',x-6,730,13,white,'left')
  });
- if(!list.length){icon('trophy',823,730,.74,gold);text('BESTE  '+fmt(Math.max(score,profile.best)),966,730,13,pale,'right',700,1,125)}
+ if(!list.length){icon('trophy',823,730,.74,gold);text(tr('BEST  ','BESTE  ')+fmt(Math.max(score,profile.best)),966,730,13,pale,'right',700,1,125)}
 }
 
 function button(x,y,w,s){
@@ -875,8 +939,8 @@ function title(){
   icon('bonus',500+side*113,476,.57,'#c6adff')
  }
  text('STARFALL',505,476,20,'#e3ceff','center',800,9);
- button(500,548,246,'START SPEL');
- text('Klik of spatie om te lanceren',500,602,16,pale,'center',500)
+ button(500,548,246,tr('PLAY','START SPEL'));
+ text(tr('Click or press Space to launch','Klik of spatie om te lanceren'),500,602,16,pale,'center',500)
 }
 function panel(y,h){
  C.fillStyle='#01041bbb';C.fillRect(12,79-overlayY(),976,H-TOP-33);
@@ -884,6 +948,121 @@ function panel(y,h){
 }
 const byId=id=>document.getElementById(id);
 const menu=byId('pauseMenu');
+const startTools=byId('startTools');
+function setLanguage(lang){
+ language=lang==='nl'?'nl':'en';
+ document.documentElement.lang=language;
+ translateItems();translatePerks();
+ canvas.setAttribute('aria-label',tr('Breakout. Click or press Space to launch. Move with mouse, touch or arrows. P for pause and help.','Breakout. Klik of druk op spatie om te lanceren. Muis, aanraking of pijltjes om te bewegen. P voor pauze en uitleg.'));
+ byId('pauseTitle').textContent=tr('PAUSED','PAUZE');
+ byId('moveHelp').textContent=tr('Move with your mouse, finger or ← →. Cannons fire automatically.','Beweeg met muis, vinger of ← →. Kanonnen vuren automatisch.');
+ byId('musicLabel').textContent=tr('Music','Muziek');
+ byId('fxLabel').textContent=tr('Sound effects','Geluidseffecten');
+ byId('resume').textContent=tr('Resume [P]','Verder [P]');
+ for(const b of document.querySelectorAll('[data-lang]')){
+  b.textContent=tr('Nederlands','English');b.lang=tr('nl','en')
+ }
+ for(const b of document.querySelectorAll('[data-board]'))b.textContent=tr('High scores','Topscores');
+ if(mode==='pause'){refreshMix();showGuide()}
+}
+for(const b of document.querySelectorAll('[data-lang]'))b.onclick=()=>{
+ profile.language=tr('nl','en');setLanguage(profile.language);save();
+ if(mode==='ready')canvas.focus()
+};
+// The static game has no database credentials. Only the public API URL belongs here.
+const scoresURL='';
+const board=byId('board'),form=byId('submitRun'),alias=byId('alias'),notice=byId('notice');
+let boardRequest,submitted=false;
+function drawScores(rows){
+ const body=byId('ranking').tBodies[0];
+ body.replaceChildren();
+ for(const [i,row] of rows.slice(0,10).entries()){
+  const line=body.insertRow();
+  if(submitted&&row.name===alias.value&&row.score===score&&row.level===level)line.className='mine';
+  for(const s of [i+1,row.name,row.level,fmt(row.score)])line.insertCell().textContent=s
+ }
+ byId('ranking').hidden=!body.rows.length
+}
+async function loadScores(entry){
+ boardRequest?.abort();
+ const request=boardRequest=new AbortController();
+ const timeout=setTimeout(()=>request.abort(),8500);
+ notice.textContent=entry?tr('Submitting…','Versturen…'):tr('Loading scores…','Scores laden…');
+ byId('reloadBoard').disabled=byId('submitScore').disabled=alias.disabled=true;
+ try{
+  const res=await fetch(scoresURL,{
+   signal:request.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+   ...(entry?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry)}:{})
+  });
+  if(!res.ok)throw res.status;
+  const {scores}=await res.json();
+  if(request!==boardRequest)return;
+  if(!Array.isArray(scores))throw Error();
+  if(entry){
+   submitted=true;
+   profile.alias=entry.name;save();
+   form.hidden=true
+  }
+  drawScores(scores);
+  notice.textContent=entry?tr('Score submitted!','Score ingediend!'):scores.length?'':tr('No scores yet. Be the first!','Nog geen scores. Wie wordt de eerste?')
+ }catch(status){
+  if(request!==boardRequest)return;
+  notice.textContent=status===429?tr('Please try again in a minute.','Probeer het over een minuut opnieuw.'):
+   status===400?tr('Check your name and score.','Controleer je naam en score.'):
+   tr('Could not reach the leaderboard. Try again.','Ranglijst niet bereikbaar. Probeer het opnieuw.')
+ }finally{
+  clearTimeout(timeout);
+  if(request===boardRequest)byId('reloadBoard').disabled=byId('submitScore').disabled=alias.disabled=false
+ }
+}
+function openScores(){
+ if(board.open)return;
+ const over=mode==='over',online=!!scoresURL&&location.protocol!=='file:';
+ held.clear();submitted=false;
+ byId('boardTitle').textContent=over?'GAME OVER':tr('HIGH SCORES','TOPSCORES');
+ byId('runInfo').textContent=over?fmt(score)+tr(' points  ·  Level ',' punten  ·  Level ')+level:
+  tr('Global top 10','Wereldwijde top 10');
+ form.hidden=!over||!online||!score;
+ alias.value=profile.alias||'';
+ byId('aliasLabel').textContent=tr('Nickname · 1–16 characters','Spelersnaam · 1–16 tekens');
+ byId('privacy').textContent=tr('Your nickname, score and level will be public.','Je spelersnaam, score en level worden openbaar.');
+ byId('submitScore').textContent=tr('Submit','Verstuur');
+ byId('who').textContent=tr('Player','Speler');
+ byId('localScores').textContent=profile.scores.length?tr('Local top 5: ','Lokale top 5: ')+profile.scores.map(fmt).join(' · '):'';
+ byId('reloadBoard').textContent=tr('Refresh','Vernieuw');
+ byId('reloadBoard').hidden=!online;
+ byId('boardClose').textContent=over?tr('Play again [R]','Opnieuw [R]'):tr('Back','Terug');
+ drawScores([]);
+ board.showModal();
+ board.scrollTop=0;
+ if(online)loadScores();
+ else{
+  if(!over)byId('runInfo').textContent=tr('Local top 5','Lokale top 5');
+  notice.textContent=tr('Scores on this device only.','Alleen scores op dit apparaat.');
+  byId('localScores').textContent=profile.scores.length?profile.scores.map((n,i)=>(i+1)+'.  '+fmt(n)).join('    ·    '):tr('No scores yet.','Nog geen scores.')
+ }
+}
+form.onsubmit=e=>{
+ e.preventDefault();
+ if(mode!=='over'||submitted||form.hidden||alias.disabled)return;
+ const name=alias.value.normalize('NFC').trim().replace(/\s+/g,' ');
+ if(!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,15}$/u.test(name)){
+  notice.textContent=tr('Start with a letter or number. Spaces, dots, _ and - are allowed.','Begin met een letter of cijfer. Spaties, punten, _ en - mogen ook.');
+  alias.focus();return
+ }
+ alias.value=name;
+ loadScores({name,score,level})
+};
+function closeScores(){
+ boardRequest?.abort();boardRequest=null;
+ board.close();held.clear();
+ if(mode==='over')restart();
+ if(mode!=='pause')canvas.focus()
+}
+board.oncancel=e=>{e.preventDefault();closeScores()};
+byId('boardClose').onclick=closeScores;
+byId('reloadBoard').onclick=()=>loadScores();
+for(const b of document.querySelectorAll('[data-board]'))b.onclick=openScores;
 function positionMenu(){
  const r=canvas.getBoundingClientRect();
  const top=r.top+(TOP+header)*r.height/(H+header+footer);
@@ -896,8 +1075,8 @@ function refreshMix(){
   byId(name+'Level').value=profile[name];
   byId(name+'Value').value=profile[name]+'%'
  }
- byId('mixMode').textContent=['Stil','Alleen effecten','Muziek + effecten'][profile.audio]+' [M]';
- byId('shortcuts').textContent='C  ·  Balspoor '+trails[profile.trail]+'     /     F  ·  Volledig scherm'
+ byId('mixMode').textContent=[tr('Muted','Stil'),tr('Effects only','Alleen effecten'),tr('Music + effects','Muziek + effecten')][profile.audio]+' [M]';
+ byId('shortcuts').textContent=tr('C  ·  Trail ','C  ·  Balspoor ')+trails[profile.trail]+tr('     /     F  ·  Fullscreen','     /     F  ·  Volledig scherm')
 }
 for(const name of ['music','fx']){
  const slider=byId(name+'Level');
@@ -917,14 +1096,14 @@ byId('mixMode').onclick=volume;
 byId('guideToggle').onclick=()=>{guide^=1;showGuide()};
 function showGuide(){
  const info=guide?[
- ['boom','Explosief','Raakt alle buren binnen de explosie.'],['guard','Schildsteen','Beschermt stenen naast en boven zich.'],
- ['wide','Bewegend','Beweegt heen en weer in de rij.'],['ghost','Spook','Raak hem wanneer hij zichtbaar is.'],
- ['regen','Herstel','Raak hem twee keer binnen 4 sec.'],['split','Splitsing','Breekt in twee kleinere stukken.'],
- ['switch','Schakelaar','Wisselt tussen actief en inactief.'],['chest','Schat','Twee kristallen en een upgrade.'],
- ['shield','Pantser','De tweede treffer breekt de steen.'],['target','Kern','Een bal op het midden doet 3× schade.'],
- ['bonus','Combo','Elke 5 stenen meer punten, tot ×6.'],['trophy','Perfect','Vang in het midden voor extra punten.'],
- ['shard','Balsporen','Vrij bij 10, 30 en 60 kristallen.'],['life','Opnieuw','Druk na het laatste leven op R.'],
- ['arc','UFO','Raak hem voor een bliksemcapsule.'],['bonus','Sterrenregen','Vang na elk derde level 10 sterren.']
+ ['boom',tr('Explosive','Explosief'),tr('Damages bricks in the blast radius.','Raakt alle buren binnen de explosie.')],['guard',tr('Shield brick','Schildsteen'),tr('Protects bricks beside and above it.','Beschermt stenen naast en boven zich.')],
+ ['wide',tr('Moving brick','Bewegend'),tr('Slides along its row.','Beweegt heen en weer in de rij.')],['ghost',tr('Ghost','Spook'),tr('Hit it when fully visible.','Raak hem wanneer hij zichtbaar is.')],
+ ['regen',tr('Regenerator','Herstel'),tr('Hit twice within 4 seconds.','Raak hem twee keer binnen 4 sec.')],['split',tr('Splitter','Splitsing'),tr('Breaks into two smaller bricks.','Breekt in twee kleinere stukken.')],
+ ['switch',tr('Switch','Schakelaar'),tr('Toggles linked bricks on and off.','Wisselt tussen actief en inactief.')],['chest',tr('Treasure','Schat'),tr('Two crystals and an upgrade.','Twee kristallen en een upgrade.')],
+ ['shield',tr('Armor','Pantser'),tr('The second hit breaks it.','De tweede treffer breekt de steen.')],['target',tr('Core','Kern'),tr('Hit the center with a ball for 3× damage.','Een bal op het midden doet 3× schade.')],
+ ['bonus','Combo',tr('Every 5 bricks raises your multiplier, up to ×6.','Elke 5 stenen meer punten, tot ×6.')],['trophy','Perfect',tr('Catch in the center for extra points.','Vang in het midden voor extra punten.')],
+ ['shard',tr('Ball trails','Balsporen'),tr('Unlock at 10, 30 and 60 crystals.','Vrij bij 10, 30 en 60 kristallen.')],['life',tr('Restart','Opnieuw'),tr('Press R after your last life.','Druk na het laatste leven op R.')],
+ ['arc','UFO',tr('Hit it for a lightning capsule.','Raak hem voor een bliksemcapsule.')],['bonus',tr('Star shower','Sterrenregen'),tr('Catch 10 stars after every third level.','Vang na elk derde level 10 sterren.')]
  ]:Object.entries(powers).map(([k,[name,c,d]])=>[k,name,d]);
  const list=byId('guideList');
  list.replaceChildren();list.scrollTop=0;
@@ -936,60 +1115,55 @@ function showGuide(){
   desc.append(heading,document.createElement('br'),d);
   row.append(pic,desc);list.append(row)
  });
- byId('guideToggle').textContent=guide?'Upgrades':'Stenen & score'
+ byId('guideToggle').textContent=guide?'Upgrades':tr('Bricks & scoring','Stenen & score')
 }
 function resultPanel(){
  if(compact){
   panel(71,656);
-  text('LEVEL '+two(level)+' VOLTOOID',500,128,40,white,'center',900,2);
+  text('LEVEL '+two(level)+tr(' COMPLETE',' VOLTOOID'),500,128,40,white,'center',900,2);
   for(let i=-1;i<=1;i++)icon('bonus',500+i*60,187,2.4,i+1<result.stars?gold:'#374365');
-  text('+'+fmt(result.bonus)+' bonus    •    +'+result.shards+' kristallen',500,242,28,sky);
-  text(result.ok?'Uitdaging gehaald':'Uitdaging gemist',500,282,24,pale);
-  if(rain)text('Sterrenregen  +'+fmt(rain.points)+(rain.count>=rainGoal?' en 3 kristallen':''),500,319,23,gold);
-  text('KIES JE BELONING',500,363,23,pale,'center',800,2);
+  text('+'+fmt(result.bonus)+' bonus    •    +'+result.shards+tr(' crystals',' kristallen'),500,242,28,sky);
+  text(result.ok?tr('Challenge complete','Uitdaging gehaald'):tr('Challenge missed','Uitdaging gemist'),500,282,24,pale);
+  if(rain)text(tr('Star shower  +','Sterrenregen  +')+fmt(rain.points)+(rain.count>=rainGoal?tr(' and 3 crystals',' en 3 kristallen'):''),500,319,23,gold);
+  text(tr('CHOOSE A REWARD','KIES JE BELONING'),500,363,23,pale,'center',800,2);
   choices.forEach((p,i)=>{
-   let y=432+i*104,[title,body,k]=perks[p]||['Scorepakket','1.500 punten','bonus'];
+   let y=432+i*104,[title,body,k]=perks[p]||[tr('Score pack','Scorepakket'),tr('1,500 points','1.500 punten'),'bonus'];
    box(137,y-46,726,92,16,i===selected?'#254672':'#152746',i===selected?sky:'#47649c',2);
    text(i+1,180,y,24,pale);icon(k,252,y,2.4,gold);
    text(title,314,y-15,28,white,'left');text(body,314,y+17,23,pale,'left')
   });return
  }
  panel(134,490);
- text('LEVEL '+two(level)+' VOLTOOID',500,188,36,white,'center',900,2);
+ text('LEVEL '+two(level)+tr(' COMPLETE',' VOLTOOID'),500,188,36,white,'center',900,2);
  for(let i=-1;i<=1;i++)icon('bonus',500+i*52,243,2.1,i+1<result.stars?gold:'#374365');
- text('+'+fmt(result.bonus)+' bonus    •    +'+result.shards+' kristallen    •    '+(result.ok?'Uitdaging gehaald':'Uitdaging gemist'),500,294,19,sky);
+ text('+'+fmt(result.bonus)+' bonus    •    +'+result.shards+tr(' crystals    •    ',' kristallen    •    ')+(result.ok?tr('Challenge complete','Uitdaging gehaald'):tr('Challenge missed','Uitdaging gemist')),500,294,19,sky);
  const extras=[];
- if(rain)extras.push('Sterrenregen  +'+fmt(rain.points)+(rain.count>=rainGoal?' en 3 kristallen':''));
- if(result.unlocked.length)extras.push('Nieuw spoor  '+result.unlocked.join(', '));
+ if(rain)extras.push(tr('Star shower  +','Sterrenregen  +')+fmt(rain.points)+(rain.count>=rainGoal?tr(' and 3 crystals',' en 3 kristallen'):''));
+ if(result.unlocked.length)extras.push(tr('New trail  ','Nieuw spoor  ')+result.unlocked.join(', '));
  if(extras.length)text(extras.join('    •    '),500,321,15,gold);
- text('KIES JE BELONING VOOR LEVEL '+two(level+1),500,355,16,pale,'center',800,2);
+ text(tr('CHOOSE A REWARD FOR LEVEL ','KIES JE BELONING VOOR LEVEL ')+two(level+1),500,355,16,pale,'center',800,2);
  choices.forEach((p,i)=>{
-  let x=500+(i-1)*250,[title,body,k]=perks[p]||['Scorepakket','1.500 punten','bonus'];
+  let x=500+(i-1)*250,[title,body,k]=perks[p]||[tr('Score pack','Scorepakket'),tr('1,500 points','1.500 punten'),'bonus'];
   box(x-115,381,230,164,16,i===selected?'#254672':'#152746',i===selected?sky:'#47649c',2);
   text(i+1,x-90,405,15,pale);icon(k,x,429,2.1,gold);text(title,x,482,19,white);text(body,x,512,15,pale)
  });
- text('Klik op je keuze of druk op 1, 2 of 3',500,583,16,pale)
+ text(tr('Pick a card or press 1, 2 or 3','Klik op je keuze of druk op 1, 2 of 3'),500,583,16,pale)
 }
 const overlayY=()=> (H-750)/2;
 function draw(){
+ startTools.hidden=!(mode==='ready'&&level===1&&lives===3&&score===0);
  C.clearRect(0,-header,W,H+header+footer);C.lineCap='round';C.lineJoin='round';
  arena();hud();
  C.save();C.translate(0,overlayY());
  if(mode==='ready'){
   if(level===1&&lives===3&&score===0)title();
   else{
-   text(level%5===0?'EINDBAAS  '+two(level):'LEVEL  '+two(level),500,462,42,white,'center',900,3);
-   button(500,546,230,'LANCEER')
+   text(level%5===0?tr('BOSS  ','EINDBAAS  ')+two(level):'LEVEL  '+two(level),500,462,42,white,'center',900,3);
+   button(500,546,230,tr('LAUNCH','LANCEER'))
   }
  }else if(mode==='pause'){C.fillStyle='#01041bbb';C.fillRect(12,TOP-overlayY(),976,H-TOP-33)}
  else if(mode==='clear')resultPanel();
- else if(mode==='over'){
-  panel(157,440);text('GAME OVER',500,228,48,pink,'center',900,3);
-  text(fmt(score)+' punten  ·  Level '+level,500,296,27);
-  text('LOKALE TOP 5',500,363,16,sky,'center',800,2);
-  text(profile.scores.map((s,i)=>(i+1)+'.  '+fmt(s)).join('      '),500,409,21,gold);
-  button(500,513,288,'OPNIEUW  [R]')
- }else if(balls.some(b=>b.stuck))text('Klik om los te laten',500,583+overlayY(),compact?26:17,sky);
+ else if(mode!=='over'&&balls.some(b=>b.stuck))text(tr('Click to release','Klik om los te laten'),500,583+overlayY(),compact?26:17,sky);
  C.restore()
 }
 function pause(){
@@ -1004,7 +1178,7 @@ function pause(){
 function cycle(){
  profile.trail=(profile.trail+1)%requirements.filter(v=>profile.shards>=v).length;
  if(mode==='pause')refreshMix();
- message(500,525,'Balspoor · '+trails[profile.trail],sky);save()
+ message(500,525,tr('Trail · ','Balspoor · ')+trails[profile.trail],sky);save()
 }
 function volume(){profile.audio=(profile.audio+2)%3;save();syncAudio();if(mode==='pause')refreshMix()}
 function fullscreen(){
@@ -1021,6 +1195,7 @@ function rewardAt(x,y){
   :Math.abs(x-250-i*250)<=115&&y>=381&&y<=545)
 }
 function hover(e){
+ if(board.open)return;
  let [x,y]=pos(e);
  if(mode==='clear'){
   const i=rewardAt(x,y-overlayY());if(i>=0)selected=i
@@ -1055,6 +1230,11 @@ function release(e){if(pointer===e.pointerId)pointer=null}
 window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
 window.onkeydown=e=>{
  let k=e.code;if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(board.open){
+  if(mode==='over'&&k==='KeyR'&&e.target!==alias&&!e.repeat)closeScores();
+  return
+ }
+ if(e.target.closest?.('button')&&(k==='Space'||k==='Enter'))return;
  if(mode==='pause'&&(k==='Tab'||menu.contains(e.target)&&!['KeyP','Escape','KeyC','KeyM','KeyF'].includes(k)))return;
  if(['Space','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();
  if(e.repeat)return;
@@ -1078,6 +1258,7 @@ function controller(){
  if(!p){previousButtons=[];return}
  const btn=p.buttons.map(b=>b.pressed),down=i=>btn[i]&&!previousButtons[i];
  axis=btn[14]?-1:btn[15]?1:Math.abs(p.axes[0])>.17?p.axes[0]:0;
+ if(board.open){if(down(0)||down(9))closeScores();previousButtons=btn;return}
  if(down(9))pause();
  if(mode==='clear')selected=(selected+3+Number(!!down(15))-Number(!!down(14)))%3;
  if(down(0)){audioStart();action()}
@@ -1090,6 +1271,9 @@ function resize(){
  compact=total>=955&&rect.width<820;
  header=compact?85:0;footer=compact?72:0;
  H=total-header-footer;PY=H-80;
+ const titleTop=rect.top+(header+overlayY()+364)*rect.height/total;
+ const brickBottom=rect.top+(header+296)*rect.height/total;
+ startTools.style.top=(titleTop+brickBottom)/2+'px';
  // Keep the brick field fixed and remap only the open space above the paddle.
  function relocate(p,anchor=420){
   if(p.y>=oldPY-rad)p.y+=PY-oldPY;
@@ -1110,6 +1294,7 @@ function frame(now){
  while(acc>=1/120){tick(1/120);acc-=1/120}
  draw();requestAnimationFrame(frame)
 }
+setLanguage(new URLSearchParams(location.search).get('lang')||profile.language);
 restart();resize();window.addEventListener('resize',resize);
 atlas.decode().then(()=>requestAnimationFrame(frame));
 </script>
