@@ -1,0 +1,20 @@
+{
+  "name": "breakout-starfall-scores",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "breakout-starfall",
+      "database_id": "replace-with-d1-database-id"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "SUBMISSIONS",
+      "namespace_id": "746251",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ]
+}

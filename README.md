@@ -12,7 +12,7 @@ Smash through a wall of bricks, take down a UFO and catch the purple capsule to 
 
 [![Play Breakout Starfall – the opening arena](docs/en/starfall.jpg)](https://rahoebe.github.io/BreakoutHTML/)
 
-[Controls](#controls) · [Upgrades](#upgrades) · [Special bricks](#special-bricks) · [Rewards](#rewards) · [Download ZIP](https://github.com/RAHoebe/BreakoutHTML/archive/refs/heads/main.zip)
+[Controls](#controls) · [High scores](#online-high-scores) · [Upgrades](#upgrades) · [Special bricks](#special-bricks) · [Rewards](#rewards) · [Download ZIP](https://github.com/RAHoebe/BreakoutHTML/archive/refs/heads/main.zip)
 
 ## Getting started
 
@@ -40,6 +40,12 @@ You start with three lives. Keep at least one ball in play and clear every brick
 **Sound:** press P to adjust the music and effects separately from 0 to 125%. The default mix is 70% music and 100% effects. M cycles through music with effects, effects only and mute.
 
 **Language:** English is the default. Choose **Nederlands** on the title screen or in the pause menu. Your browser remembers your choice. Direct links: [English](https://rahoebe.github.io/BreakoutHTML/?lang=en) · [Nederlands](https://rahoebe.github.io/BreakoutHTML/?lang=nl).
+
+## Online high scores
+
+Open **★ High scores** on the title screen or in the pause menu to see the global top 10. After Game Over, enter a nickname and choose **Submit** to share your nickname, score and level publicly. Choose **Play again** to skip sharing.
+
+The board keeps the best result per nickname, ignoring capitalization. A higher level breaks a tie. No account is needed, so names are not reserved and scores are not independently verified. Pick a nickname you are comfortable sharing. The downloaded game keeps only a local top five.
 
 ## Upgrades
 

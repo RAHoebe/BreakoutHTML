@@ -970,7 +970,7 @@ for(const b of document.querySelectorAll('[data-lang]'))b.onclick=()=>{
  if(mode==='ready')canvas.focus()
 };
 // The static game has no database credentials. Only the public API URL belongs here.
-const scoresURL='';
+const scoresURL='https://breakout-starfall-scores.reakout.workers.dev/scores';
 const board=byId('board'),form=byId('submitRun'),alias=byId('alias'),notice=byId('notice');
 let boardRequest,submitted=false;
 function drawScores(rows){
@@ -1017,7 +1017,7 @@ async function loadScores(entry){
 }
 function openScores(){
  if(board.open)return;
- const over=mode==='over',online=!!scoresURL&&location.protocol!=='file:';
+ const over=mode==='over',online=!!scoresURL&&location.origin==='https://rahoebe.github.io';
  held.clear();submitted=false;
  byId('boardTitle').textContent=over?'GAME OVER':tr('HIGH SCORES','TOPSCORES');
  byId('runInfo').textContent=over?fmt(score)+tr(' points  ·  Level ',' punten  ·  Level ')+level:

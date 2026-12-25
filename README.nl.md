@@ -12,7 +12,7 @@ Breek door de stenen, onderschep een UFO en vang de paarse capsule voor een kett
 
 [![Speel Breakout Starfall – startscherm met het eerste speelveld](docs/starfall.jpg)](https://rahoebe.github.io/BreakoutHTML/?lang=nl)
 
-[Bediening](#bediening) · [Upgrades](#upgrades) · [Speciale stenen](#speciale-stenen) · [Beloningen](#beloningen) · [Download als ZIP](https://github.com/RAHoebe/BreakoutHTML/archive/refs/heads/main.zip)
+[Bediening](#bediening) · [Topscores](#online-topscores) · [Upgrades](#upgrades) · [Speciale stenen](#speciale-stenen) · [Beloningen](#beloningen) · [Download als ZIP](https://github.com/RAHoebe/BreakoutHTML/archive/refs/heads/main.zip)
 
 ## Starten
 
@@ -40,6 +40,12 @@ Je begint met drie levens. Houd minstens één bal in het spel en breek alle ste
 **Geluid:** druk op P om muziek en effecten apart in te stellen van 0 tot 125%. De standaardmix is 70% muziek en 100% effecten. Met M wissel je tussen muziek met effecten, alleen effecten en stilte.
 
 **Taal:** kies **English** op het startscherm of in het pauzemenu. Je browser onthoudt je keuze. De Nederlandse speelknop hierboven opent het spel altijd in het Nederlands.
+
+## Online topscores
+
+Open **★ Topscores** op het startscherm of in het pauzemenu voor de wereldwijde top 10. Vul na Game Over een spelersnaam in en kies **Verstuur** om je spelersnaam, score en level openbaar te delen. Kies **Opnieuw** als je niets wilt delen.
+
+De beste score per naam telt, ongeacht hoofdletters. Bij een gelijke score wint het hoogste level. Je hebt geen account nodig, dus namen zijn niet gereserveerd en scores worden niet onafhankelijk geverifieerd. Kies een naam die je wilt delen. De downloadversie houdt alleen een lokale top vijf bij.
 
 ## Upgrades
 
