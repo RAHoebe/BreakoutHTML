@@ -69,7 +69,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(rand(0,i+1));
 const sky='#62eeff',gold='#ffd45c',pink='#ff5a96',pale='#b2c9ed',white='#f3fcff';
 const hues=['#ff4357','#ff9035',gold,'#36f8a7','#44cdff','#ae73ff','#ff51bd','#d3e2ff'];
 const powers={
- arc:['Kettingbliksem','#b899ff','Balcontact raakt ook nabije stenen.'],
+ arc:['Kettingbliksem','#b899ff','Directe inslag. Daarna 10 s bliksem bij balcontact.'],
  gun:['Dubbel kanon',sky,'Vuurt automatisch twee schoten af.'],
  auto:['Snelvuur','#ff9c49','Vuurt automatisch in een hoger tempo.'],
  multi:['Multibal','#65ffac','Verdubbelt je ballen tot vier.'],
@@ -125,6 +125,7 @@ function sound(kind,i=0){
  if(kind==='pad'){tone(160,490,.16,.17,'triangle');tone(94,58,.1,.15)}
  if(kind==='wall')tone(520,305,.065,.065);
  if(kind==='shot')tone(1150,115,.14,.08,'triangle');
+ if(kind==='arc'){tone(1640,85,.22,.07,'sawtooth');tone(930,52,.28,.09,'triangle',.04)}
  if(kind==='fail')tone(330,45,.63,.17,'triangle');
  if(kind==='armor')tone(275,103,.13,.11,'square');
  if(kind==='get'||kind==='win')(kind==='get'?[587,880,1175]:[293,440,587,740,880,1175]).forEach((f,j)=>tone(f,f,.34,.12,'triangle',j*(kind==='win'?.105:.055)));
@@ -266,21 +267,33 @@ function intercept(x,y,r){
  message(u.x,u.y-28,'UFO  +250',gold);sound('get');
  drop(u,'arc');return true
 }
-function lightning(source){
+function bolt(from,to){
+ const length=dist(to.x-from.x,to.y-from.y);
+ const steps=Math.max(7,Math.ceil(length/20)),spread=Math.min(19,length*.1);
+ const points=[[from.x,from.y]];
+ for(let i=1;i<steps;i++){
+  points.push([from.x+(to.x-from.x)*i/steps+rand(-spread,spread),from.y+(to.y-from.y)*i/steps+rand(-spread,spread)])
+ }
+ points.push([to.x,to.y]);bolts.push({points,age:0,duration:length>200?.46:.28})
+}
+function lightning(source,activation=false){
  let from=source;
  const chain=new Set([source]);
  for(let i=0;i<3;i++){
-  let target,range=152;
+  // The initial discharge reaches across the arena, even on a sparse board.
+  let target,range=activation&&i===0?Infinity:152;
   for(const q of bricks){
    if(q.dead||chain.has(q)||!solid(q))continue;
    const d=dist(q.x-from.x,q.y-from.y);
    if(d<range){range=d;target=q}
   }
-  if(!target)break;
+  if(!target){
+   // A ghost can be intangible when the capsule lands.
+   if(activation&&i===0)for(const b of balls)bolt(source,b);
+   break
+  }
   chain.add(target);
-  const points=[[from.x,from.y]];
-  for(let n=1;n<7;n++)points.push([from.x+(target.x-from.x)*n/7+rand(-6,6),from.y+(target.y-from.y)*n/7+rand(-6,6)]);
-  points.push([target.x,target.y]);bolts.push({points,age:0});
+  bolt(from,target);
   hit(target,true);from=target
  }
 }
@@ -292,7 +305,11 @@ function collect(d){
  if(k==='life'){if(lives<5)lives++;else bonus+=500}
  if(k==='shard')award(1);
  if(k==='shield'){if(nets===3)bonus+=150;else nets++}
- if(k==='arc')buffs.arc=10;
+ if(k==='arc'){
+  buffs.arc=10;
+  ring(pad.x,PY,c,72);sound('arc');
+  lightning({x:pad.x,y:PY},true)
+ }
  if(k==='multi'){
   if(balls.length===4)bonus+=250;
   for(let b of [...balls]){
@@ -309,7 +326,7 @@ function collect(d){
   setWidth()
  }
  score+=bonus;
- message(d.x,PY-53,powers[k][0]+(bonus?' +'+bonus:''),c);
+ message(d.x,PY-53,powers[k][0]+(k==='arc'?' · 10 s':'')+(bonus?' +'+bonus:''),c);
  if(perfect)message(d.x,PY-75,'PERFECT',gold);
  burst(d.x,PY,c,23);sound('get')
 }
@@ -509,7 +526,7 @@ function tick(dt){
  elapsed+=dt;
  for(let p of pieces){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=278*dt}
  for(let r of rings)r.age+=dt;
- bolts=bolts.filter(b=>(b.age+=dt)<.24);
+ bolts=bolts.filter(b=>(b.age+=dt)<b.duration);
  for(let a of labels)a.age+=dt;
  pieces=pieces.filter(p=>p.age<p.life);rings=rings.filter(r=>r.age<r.duration);labels=labels.filter(a=>a.age<.95);
  if(mode==='clear')return;
@@ -739,7 +756,7 @@ function drawBall(b){
 function effects(){
  C.save();C.globalCompositeOperation='lighter';
  for(let bolt of bolts){
-  C.save();C.globalAlpha=1-bolt.age/.24;
+  C.save();C.globalAlpha=1-bolt.age/bolt.duration;
   C.beginPath();for(let [x,y] of bolt.points)C.lineTo(x,y);
   for(let [w,c] of [[11,'#8233fd66'],[5,'#974dffbb'],[2,white]]){
    C.lineWidth=w;C.strokeStyle=c;C.stroke()
