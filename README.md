@@ -2,13 +2,21 @@
 
 Breek door de stenen, onderschep een UFO en vang de paarse capsule voor een kettingreactie. Elke derde ronde eindigt met een sterrenregen. Elke vijfde ronde neemt een bewegende eindbaas het tegen je op.
 
-**[Download het spel als ZIP](https://github.com/RAHoebe/BreakoutHTML/archive/refs/heads/main.zip)** · [Bediening](#bediening) · [Upgrades](#upgrades) · [Speciale stenen](#speciale-stenen) · [Beloningen](#beloningen)
+<p align="center">
+  <a href="https://rahoebe.github.io/BreakoutHTML/"><img src="docs/speel.svg" alt="Speel Breakout Starfall nu online" width="360"></a>
+  <br>
+  Direct in je browser · Geen installatie nodig
+</p>
 
-![Startscherm van Breakout Starfall met het eerste speelveld](docs/starfall.jpg)
+[![Speel Breakout Starfall – startscherm met het eerste speelveld](docs/starfall.jpg)](https://rahoebe.github.io/BreakoutHTML/)
+
+[Bediening](#bediening) · [Upgrades](#upgrades) · [Speciale stenen](#speciale-stenen) · [Beloningen](#beloningen) · [Download als ZIP](https://github.com/RAHoebe/BreakoutHTML/archive/refs/heads/main.zip)
 
 ## Starten
 
-Pak de ZIP uit en open **[index.html](index.html)** in een moderne browser. Klik op **Start spel** of druk op de spatiebalk. Je hebt alleen dat ene bestand nodig: de graphics, muziek en geluidseffecten zitten erin. Het spel werkt offline, ook als je de map `docs` weglaat.
+**Online:** [open het spel](https://rahoebe.github.io/BreakoutHTML/) en klik op **Start spel** of druk op de spatiebalk.
+
+**Offline:** [download de ZIP](https://github.com/RAHoebe/BreakoutHTML/archive/refs/heads/main.zip), pak hem uit en open **[index.html](index.html)** in een moderne browser. Je hebt alleen dat ene bestand nodig: de graphics, muziek en geluidseffecten zitten erin.
 
 Je begint met drie levens. Houd minstens één bal in het spel en breek alle stenen om door te gaan. Vang de bal op het midden van het platform om hem bijna recht omhoog te sturen. Raak hem met de zijkant voor een scherpere hoek.
 
